@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0713">
+  <meta name="description" content="Neon Rumble, an arcade fighter for solo play and two-player matches over Wi-Fi.">
+  <title>Neon Rumble · Arcade Fighter</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell" id="game-shell">
+    <header class="topbar">
+      <a class="wordmark" href="/" aria-label="Neon Rumble home"><span class="brand-icon" aria-hidden="true">ϟ</span><span>NEON <b>RUMBLE</b></span></a>
+      <div class="top-actions">
+        <button id="sound" class="icon-button" type="button" aria-label="Mute sound" aria-pressed="false" title="Mute sound">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>
+        </button>
+        <button id="fullscreen" class="icon-button" type="button" aria-label="Fullscreen" title="Fullscreen">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="cabinet" class="cabinet">
+      <div id="arena" class="arena" data-screen="menu">
+        <canvas id="battlefield" width="1280" height="540" aria-label="Midnight Market fighting arena"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="hud" aria-label="Fighter status and targets">
+          <div id="scoreboard" class="scoreboard"></div>
+          <div class="timer"><span id="clock">60</span><small id="round">ROUND 1</small></div>
+        </div>
+        <template id="fighter-hud">
+          <button type="button" class="fighter">
+            <img class="portrait" alt="">
+            <span class="stats"><span class="fighter-label"><span class="player-number"></span><b></b></span>
+              <span class="health"><i></i></span>
+              <span class="resources"><span>ART</span><span class="meter"><i></i></span><span>TECH</span><span class="meter technique-meter"><i></i></span></span>
+              <span class="rounds"><i></i><i></i></span>
+            </span>
+          </button>
+        </template>
+        <div class="announcement" id="announcement" aria-live="polite" hidden></div>
+        <div class="combo" id="combo" aria-live="polite" hidden></div>
+        <div class="technique-callout" id="technique-callout" aria-live="polite" hidden></div>
+        <div class="rotation-wait" id="rotation-wait" role="status" hidden>Waiting for players to rotate their phones.</div>
+        <div id="spectating" class="spectating" role="status" hidden></div>
+        <section id="overlay" class="overlay" aria-label="Game menu">
+          <div class="panel menu-panel" data-panel="menu">
+            <p class="eyebrow"><i></i> LOCAL ARCADE FIGHTER <i></i></p>
+            <h1 class="game-title"><span>NEON</span><strong>RUMBLE</strong></h1>
+            <div class="menu-buttons">
+              <button id="single" class="action primary" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M8 5v14l12-7L8 5Z"/></svg>
+                <span>Single Player<small>You vs. three CPU fighters</small></span>
+              </button>
+              <button id="wifi" class="action secondary" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M3 8a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 4a4.5 4.5 0 0 1 6 0m-3 4h.01"/></svg>
+                <span>Wi-Fi Multiplayer<small>Four phones on the same Wi-Fi</small></span>
+              </button>
+              <button class="text-button" id="help" type="button">How to play</button>
+            </div>
+          </div>
+
+          <div class="panel dialog" data-panel="solo" hidden>
+            <h2>Single Player</h2>
+            <p>Choose the difficulty for your three CPU opponents.</p>
+            <div class="choices" aria-label="Difficulty">
+              <button class="choice" data-difficulty="rookie" type="button" aria-pressed="false">Rookie</button>
+              <button class="choice" data-difficulty="arcade" type="button" aria-pressed="true">Arcade</button>
+              <button class="choice" data-difficulty="elite" type="button" aria-pressed="false">Elite</button>
+            </div>
+            <button id="start-solo" class="action primary centered" type="button">Choose fighter</button>
+            <button class="text-button home" type="button">Back to menu</button>
+          </div>
+
+          <div class="panel dialog" data-panel="wifi" hidden>
+            <h2>Wi-Fi Multiplayer</h2>
+            <p>Host a match and share one invite with three players on the same Wi-Fi.</p>
+            <button id="host" class="action primary centered" type="button">Host a match</button>
+            <form id="join-form" class="join-form">
+              <label for="room-input" class="sr-only">Room code</label>
+              <input id="room-input" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" required>
+              <button class="action secondary centered" type="submit">Join</button>
+            </form>
+            <p class="feedback" id="wifi-feedback" role="status" hidden></p>
+            <button class="text-button home" type="button">Back to menu</button>
+          </div>
+
+          <div class="panel dialog" data-panel="waiting" hidden>
+            <h2>Invite players</h2>
+            <p>Scan the same invite on each phone, or enter the room code.</p>
+            <p id="invite-status" role="status"></p>
+            <output class="room-code" id="room-code" aria-label="Room code"></output>
+            <img class="invite-qr" id="invite-qr" alt="Scan to open the match invite" hidden>
+            <label for="lan-urls" class="sr-only">Wi-Fi address</label>
+            <select id="lan-urls" hidden></select>
+            <label class="ip-field" id="ip-field" hidden>Host phone Wi-Fi IP<input id="lan-ip" type="text" inputmode="decimal" placeholder="192.168.1.10" autocomplete="off"></label>
+            <button class="action secondary centered" id="copy" type="button">Copy invite</button>
+            <p class="feedback" id="copy-feedback" role="status" hidden></p>
+            <button class="action primary centered" id="invite-continue" type="button">Choose fighter</button>
+            <button class="text-button home" type="button">Leave room</button>
+          </div>
+
+          <div class="panel roster-panel" data-panel="select" hidden>
+            <div class="roster-heading">
+              <h2>Choose your fighter</h2>
+              <label class="arena-option">Arena <select id="arena-choice"></select></label>
+            </div>
+            <div class="roster-layout">
+              <div class="fighter-preview">
+                <img id="fighter-preview" src="/assets/fighters/ember.webp" alt="">
+                <div class="fighter-details"><p id="fighter-style"></p><h3 id="fighter-name"></h3><p><span>ART</span> <b id="fighter-art"></b></p><p><span>TECH</span> <b id="fighter-technique"></b></p></div>
+              </div>
+              <div class="roster-grid" id="roster" aria-label="Fighters"></div>
+            </div>
+            <div class="roster-actions">
+              <button class="action primary centered" id="lock-fighter" type="button">Start fight</button>
+              <button class="text-button" id="show-invite" type="button" hidden>Invite</button>
+              <button class="text-button home" id="leave-selection" type="button">Back to menu</button>
+            </div>
+            <ul class="lobby-slots" id="lobby-slots" aria-label="Room players" hidden></ul>
+            <p class="feedback" id="roster-feedback" role="status" hidden></p>
+          </div>
+
+          <div class="panel dialog" data-panel="help" hidden>
+            <h2>How to play</h2>
+            <p>Be the last fighter standing, or have the most health when time runs out. Win two rounds or lead after three.</p>
+            <dl class="move-list">
+              <div><dt>Move / jump / crouch</dt><dd>Joystick or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+              <div><dt>Jab / Kick / Guard</dt><dd><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd></dd></div>
+              <div><dt>Rise / Rush / Art</dt><dd><kbd>U</kbd> <kbd>H</kbd> <kbd>I</kbd></dd></div>
+              <div><dt>Technique</dt><dd><kbd>O</kbd> or <b>Tech</b></dd></div>
+              <div><dt>Lock or unlock a target</dt><dd>Tap a portrait or press <kbd>1</kbd>–<kbd>4</kbd></dd></div>
+              <div><dt>Sweep / Dive Kick</dt><dd>Down + Kick / Jump + Kick</dd></div>
+            </dl>
+            <p>Link attacks as each hit lands. Try Jab → Rush → Rise → Art. Fill the gold Tech meter through combat to use your fighter’s Technique.</p>
+            <p>Guard low against sweeps and stand to guard dive kicks.</p>
+            <button class="text-button home" type="button">Back to menu</button>
+          </div>
+
+          <div class="panel dialog" data-panel="result" hidden>
+            <h2 id="result-title"></h2>
+            <p id="result-text" role="status"></p>
+            <button id="rematch" class="action primary centered" type="button">Rematch</button>
+            <button class="text-button home" type="button">Back to menu</button>
+          </div>
+          <div class="panel dialog" data-panel="pause" hidden>
+            <h2>Paused</h2>
+            <button id="resume" class="action primary centered" type="button">Resume fight</button>
+            <button class="text-button home" type="button">Back to menu</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="touch" class="touch-controls" hidden>
+        <div class="touch-move">
+          <div class="joystick" id="joystick" role="group" aria-label="Movement joystick">
+            <span aria-hidden="true" class="stick-direction up">↑</span><span aria-hidden="true" class="stick-direction right">→</span>
+            <span aria-hidden="true" class="stick-direction down">↓</span><span aria-hidden="true" class="stick-direction left">←</span>
+            <span aria-hidden="true" class="joystick-thumb"></span>
+          </div>
+        </div>
+        <div class="touch-attacks">
+          <button data-input="punch">JAB</button><button data-input="kick">KICK</button><button data-input="uppercut">RISE</button>
+          <button data-input="guard">GUARD</button><button data-input="rush">RUSH</button><button id="touch-art" data-input="special">ART</button>
+          <button id="touch-technique" data-input="technique" type="button">TECH</button>
+        </div>
+      </div>
+
+      <div class="control-deck">
+        <div class="stage-label"><span aria-hidden="true"></span><b id="stage-name">MIDNIGHT MARKET</b></div>
+        <div class="key-guide" aria-label="Keyboard shortcuts">
+          <span><kbd>A</kbd><kbd>D</kbd> Move</span><span><kbd>W</kbd> Jump</span><span><kbd>S</kbd> Crouch</span><span><kbd>J</kbd> Jab</span><span><kbd>K</kbd> Kick</span><span><kbd>U</kbd> Rise</span><span><kbd>H</kbd> Rush</span><span><kbd>L</kbd> Guard</span><span><kbd>I</kbd> Art</span><span><kbd>O</kbd> Tech</span>
+        </div>
+        <div class="match-options" id="match-options" hidden><button class="text-button" id="match-menu" type="button">Menu</button></div>
+      </div>
+    </main>
+    <footer class="footer"><span>NEON RUMBLE</span><span>LOCAL ARCADE <i></i> FOUR-FIGHTER FREE-FOR-ALL</span></footer>
+  </div>
+  <div class="rotate-screen" id="rotate-screen" role="dialog" aria-modal="true" aria-labelledby="rotate-title" hidden>
+    <div class="rotate-card">
+      <div class="rotate-symbol" aria-hidden="true"><i></i><span>↻</span></div>
+      <h2 id="rotate-title">Rotate your phone</h2>
+      <p>Turn your phone sideways to play with the joystick and attack buttons.</p>
+      <button id="rotate-exit" class="text-button" type="button">Back to menu</button>
+    </div>
+  </div>
+</body>
+</html>

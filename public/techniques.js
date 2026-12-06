@@ -1,0 +1,18 @@
+export const TECHNIQUES = Object.freeze({
+  ember: { name: 'Crimson Trislice', effect: 'sword', beats: [11, 20, 29], cels: [0, 11, 20, 29, 35, 42],
+    active: 3, end: 47, reach: 59, height: 39, sparkLift: 15, damage: 13, stun: 16, push: 1.65, advance: 1.6 },
+  volt: { name: 'Afterimage Rush', effect: 'trail', beats: [13, 21], cels: [0, 5, 10, 17, 25, 33],
+    active: 4, end: 39, reach: 38, height: 36, sparkLift: 15, damage: 17, stun: 19, push: 2.2, advance: 7.3, dash: true },
+  kestrel: { name: 'Violet Smite', effect: 'smite', beats: [25], cels: [0, 7, 15, 25, 32, 43],
+    active: 5, end: 48, reach: 31, height: 43, sparkLift: 12, damage: 33, stun: 25, push: 5.1, advance: 0, aim: 149 },
+  sol: { name: 'Solar Ground Pound', effect: 'pound', beats: [22], cels: [0, 6, 13, 22, 30, 41],
+    active: 6, end: 47, reach: 77, height: 16, sparkLift: 1, damage: 37, stun: 28, push: 6.1, advance: 1.65 },
+  nyx: { name: 'Frost Nova', effect: 'frost', beats: [20], cels: [0, 6, 13, 20, 29, 39],
+    active: 6, end: 44, reach: 83, height: 30, sparkLift: 9, damage: 31, stun: 24, push: 4.4, advance: 0, chill: 55 },
+  onyx: { name: 'Jade Hammer Smash', effect: 'hammer', beats: [24], cels: [0, 7, 16, 24, 33, 45],
+    active: 6, end: 51, reach: 76, height: 29, sparkLift: 6, damage: 38, stun: 26, push: 6.2, advance: .9 },
+  samir: { name: 'Dune Labyrinth', effect: 'sand', beats: [23], cels: [0, 11, 23, 35],
+    active: 5, end: 46, reach: 75, height: 27, sparkLift: 8, damage: 37, stun: 27, push: 6, advance: 1 },
+  layla: { name: 'Moonlit Arabesque', effect: 'lattice', beats: [23, 33], cels: [0, 11, 23, 38],
+    active: 5, end: 45, reach: 38, height: 40, sparkLift: 9, damage: 19, stun: 22, push: 4.2, advance: 0, aim: 144 },
+});
